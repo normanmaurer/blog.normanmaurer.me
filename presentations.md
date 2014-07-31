@@ -21,3 +21,4 @@ Here you find various of those. This list is currently not complete but I will t
   * __Performance Optimizations - Squeeze out the last 5%__, JAX, May 2014:  [Slides](/presentations/2014-jax-performance-optimizations/slides.html)
   * __Netty Best Practices a.k.a Faster == Better__, Twitter #NettyMeetup, Jul 2014:  [Slides](/presentations/2014-twitter-meetup-netty/slides.html)
   * __Why Netty__, Netflix,  Jul 2014:  [Slides](/presentations/2014-netflix-netty/slides.html)
+  * __Netty 4 - Intro → Changes → HTTP → Lessons learned__,  Jul 2014:  [Slides](/presentations/2014-http-netty/slides.html)
