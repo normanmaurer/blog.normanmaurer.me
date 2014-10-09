@@ -15,5 +15,5 @@ You may ask yourself what does this mean for my ongoing work on [Netty](http://n
 
 To put it straight: "More scale, more performance.... benefit!"
 
-I will continue to work on [Netty](http://netty.io) as one as the core developers as part of my Job. This includes writing code and take care of the community just as before.
+I will continue to work on [Netty](http://netty.io) as one of the core developers as part of my Job. This includes writing code and take care of the community just as before.
 All in all I believe these are great news for [Netty](http://netty.io) and exciting times are ahead of the project and the community.
