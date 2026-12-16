@@ -1,0 +1,100 @@
+---
+import Icon from './Icon.astro';
+import { links, site } from '../site.config';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container inner">
+    <div class="left">
+      <p class="sig display">Thanks for stopping by.</p>
+      <p class="small">
+        {`© 2013–${year} ${site.name}`} · <a href="/blog.atom">Atom feed</a> · Built with{' '}
+        <a href="https://astro.build">Astro</a> · <a href={site.repo}>Source on GitHub</a>
+      </p>
+    </div>
+    <ul class="socials" aria-label="Elsewhere">
+      {
+        links.map((l) => (
+          <li>
+            <a href={l.href} aria-label={l.label} title={l.label} rel="me noopener">
+              <Icon name={l.icon} size={18} />
+            </a>
+          </li>
+        ))
+      }
+      <li>
+        <a href="/blog.atom" aria-label="Atom feed" title="Atom feed">
+          <Icon name="rss" size={16} />
+        </a>
+      </li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 4rem;
+    border-top: 1px solid var(--border);
+    padding-block: 2.5rem 3rem;
+  }
+
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .sig {
+    margin: 0 0 0.35rem;
+    font-size: 1.75rem;
+  }
+
+  .small {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .small a {
+    color: var(--text-soft);
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 3px;
+  }
+
+  .small a:hover {
+    color: var(--accent);
+  }
+
+  .socials {
+    display: flex;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .socials a {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    color: var(--text-soft);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    transition:
+      color 0.2s,
+      border-color 0.2s,
+      transform 0.25s var(--ease);
+  }
+
+  .socials a:hover {
+    color: var(--accent);
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+  }
+</style>

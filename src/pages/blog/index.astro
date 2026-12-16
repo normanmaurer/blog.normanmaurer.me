@@ -1,0 +1,109 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { getPosts, postUrl, readingTime } from '../../lib/posts';
+
+const posts = await getPosts();
+const byYear = Object.entries(
+  posts.reduce<Record<string, typeof posts>>((acc, p) => {
+    const y = String(p.data.date.getUTCFullYear());
+    (acc[y] ??= []).push(p);
+    return acc;
+  }, {}),
+).sort(([a], [b]) => Number(b) - Number(a));
+
+const dayMonth = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+---
+
+<Base title="Writing" description="Posts by Norman Maurer about Netty, the JVM, JNI and performance.">
+  <section class="page-hero container">
+    <p class="eyebrow">Writing</p>
+    <h1 class="display">Notes on <em>performance</em>, the JVM & networking.</h1>
+    <p>
+      Deep dives from my years of making Netty fast. Some posts are over a decade old, so check details against
+      current releases, but the core ideas still hold up.
+    </p>
+    <p class="feed">
+      <a href="/blog.atom" class="more-link"><Icon name="rss" size={13} /> Subscribe via Atom</a>
+    </p>
+  </section>
+
+  <section class="container archive">
+    {
+      byYear.map(([year, list]) => (
+        <div class="year">
+          <h2 class="year-label display">{year}</h2>
+          <ul class="rows">
+            {list.map((p) => (
+              <li>
+                <a href={postUrl(p)} class="row">
+                  <span class="row-date">{dayMonth.format(p.data.date)}</span>
+                  <span>
+                    <span class="row-title">
+                      {p.data.title}
+                      {p.data.draft && <span class="chip">draft</span>}
+                    </span>
+                    {p.data.description && <span class="row-meta desc">{p.data.description}</span>}
+                  </span>
+                  <span class="row-end mins">{readingTime(p)} min</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </section>
+</Base>
+
+<style>
+  .feed {
+    margin-top: 1.25rem !important;
+  }
+
+  .archive {
+    display: grid;
+    gap: 3rem;
+    padding-bottom: 2rem;
+  }
+
+  .year {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: 1.5rem;
+  }
+
+  .year-label {
+    margin: 0.6rem 0 0;
+    font-size: 2.25rem;
+    color: var(--muted);
+    position: sticky;
+    top: 5rem;
+    align-self: start;
+  }
+
+  .desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-top: 0.3rem;
+  }
+
+  .mins {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 720px) {
+    .year {
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+    .year-label {
+      position: static;
+    }
+  }
+</style>

@@ -1,0 +1,244 @@
+---
+/**
+ * Decorative background for the hero: a small network of nodes exchanging
+ * "packets" — a nod to async, event-driven networking. Your cursor joins the
+ * network as a node. Pauses when off-screen; static for reduced-motion users.
+ */
+---
+
+<canvas class="net" aria-hidden="true"></canvas>
+
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('canvas.net');
+  if (canvas) start(canvas);
+
+  type Node = { x: number; y: number; vx: number; vy: number; r: number; heat: number };
+  type Packet = { a: number; b: number; t: number; speed: number; color: 0 | 1 };
+
+  function start(canvas: HTMLCanvasElement) {
+    const ctx = canvas.getContext('2d')!;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let w = 0;
+    let h = 0;
+    let dpr = 1;
+    let nodes: Node[] = [];
+    let edges: [number, number][] = [];
+    let packets: Packet[] = [];
+    let colors = readColors();
+    let running = false;
+    let raf = 0;
+    const mouse = { x: -9999, y: -9999, active: false };
+
+    // Tiny deterministic PRNG so the layout feels intentional, not noisy.
+    let seed = 7;
+    const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
+    function readColors() {
+      const cs = getComputedStyle(document.documentElement);
+      return {
+        a: cs.getPropertyValue('--accent').trim() || '#a78bfa',
+        b: cs.getPropertyValue('--accent-2').trim() || '#34d3b0',
+        line: cs.getPropertyValue('--border-strong').trim() || 'rgba(255,255,255,.16)',
+        light: document.documentElement.dataset.theme === 'light',
+      };
+    }
+
+    function layout() {
+      const rect = canvas.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = rect.width;
+      h = rect.height;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      seed = 7;
+      const count = Math.round(Math.min(46, Math.max(16, (w * h) / 22000)));
+      nodes = Array.from({ length: count }, () => ({
+        x: rand() * w,
+        y: rand() * h,
+        vx: (rand() - 0.5) * 0.12,
+        vy: (rand() - 0.5) * 0.12,
+        r: 1.2 + rand() * 1.6,
+        heat: 0,
+      }));
+
+      // Connect each node to its 2 nearest neighbours.
+      const set = new Set<string>();
+      edges = [];
+      nodes.forEach((n, i) => {
+        nodes
+          .map((m, j) => ({ j, d: (m.x - n.x) ** 2 + (m.y - n.y) ** 2 }))
+          .filter((x) => x.j !== i)
+          .sort((p, q) => p.d - q.d)
+          .slice(0, 2)
+          .forEach(({ j }) => {
+            const key = i < j ? `${i}-${j}` : `${j}-${i}`;
+            if (!set.has(key)) {
+              set.add(key);
+              edges.push([i, j]);
+            }
+          });
+      });
+      packets = [];
+    }
+
+    function emit() {
+      if (!edges.length) return;
+      const [a, b] = edges[Math.floor(Math.random() * edges.length)];
+      const flip = Math.random() < 0.5;
+      packets.push({ a: flip ? a : b, b: flip ? b : a, t: 0, speed: 0.006 + Math.random() * 0.01, color: Math.random() < 0.5 ? 0 : 1 });
+    }
+
+    function hop(p: Packet) {
+      // When a packet arrives, sometimes forward it to a neighbour — like a pipeline.
+      nodes[p.b].heat = 1;
+      if (Math.random() < 0.55) {
+        const next = edges.filter(([x, y]) => (x === p.b && y !== p.a) || (y === p.b && x !== p.a));
+        if (next.length) {
+          const [x, y] = next[Math.floor(Math.random() * next.length)];
+          packets.push({ a: p.b, b: x === p.b ? y : x, t: 0, speed: p.speed, color: p.color });
+        }
+      }
+    }
+
+    function draw(step: boolean) {
+      ctx.clearRect(0, 0, w, h);
+      const lineAlpha = colors.light ? 0.5 : 0.55;
+
+      if (step) {
+        for (const n of nodes) {
+          n.x += n.vx;
+          n.y += n.vy;
+          if (n.x < 0 || n.x > w) n.vx *= -1;
+          if (n.y < 0 || n.y > h) n.vy *= -1;
+          n.heat *= 0.94;
+        }
+      }
+
+      // edges
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = colors.line;
+      ctx.globalAlpha = lineAlpha;
+      ctx.beginPath();
+      for (const [i, j] of edges) {
+        ctx.moveTo(nodes[i].x, nodes[i].y);
+        ctx.lineTo(nodes[j].x, nodes[j].y);
+      }
+      ctx.stroke();
+
+      // cursor links
+      if (mouse.active) {
+        for (const n of nodes) {
+          const d = Math.hypot(n.x - mouse.x, n.y - mouse.y);
+          if (d < 170) {
+            ctx.globalAlpha = (1 - d / 170) * 0.9;
+            ctx.strokeStyle = colors.a;
+            ctx.beginPath();
+            ctx.moveTo(mouse.x, mouse.y);
+            ctx.lineTo(n.x, n.y);
+            ctx.stroke();
+            n.heat = Math.max(n.heat, (1 - d / 170) * 0.6);
+          }
+        }
+      }
+
+      // packets
+      if (step) {
+        for (const p of packets) p.t += p.speed;
+        const arrived = packets.filter((p) => p.t >= 1);
+        packets = packets.filter((p) => p.t < 1);
+        arrived.forEach(hop);
+        if (packets.length < 14 && Math.random() < 0.08) emit();
+        if (packets.length > 40) packets.splice(0, packets.length - 40);
+      }
+      for (const p of packets) {
+        const A = nodes[p.a];
+        const B = nodes[p.b];
+        const x = A.x + (B.x - A.x) * p.t;
+        const y = A.y + (B.y - A.y) * p.t;
+        const c = p.color ? colors.b : colors.a;
+        ctx.globalAlpha = 0.25;
+        ctx.fillStyle = c;
+        ctx.beginPath();
+        ctx.arc(x, y, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.beginPath();
+        ctx.arc(x, y, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // nodes
+      for (const n of nodes) {
+        ctx.globalAlpha = 0.35 + n.heat * 0.65;
+        ctx.fillStyle = n.heat > 0.05 ? colors.b : colors.line;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r + n.heat * 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function loop() {
+      draw(true);
+      raf = requestAnimationFrame(loop);
+    }
+
+    function play() {
+      if (running || reduced) return;
+      running = true;
+      raf = requestAnimationFrame(loop);
+    }
+
+    function pause() {
+      running = false;
+      cancelAnimationFrame(raf);
+    }
+
+    layout();
+    if (reduced) {
+      // A still frame with a few packets mid-flight.
+      for (let i = 0; i < 10; i++) emit();
+      packets.forEach((p) => (p.t = Math.random()));
+      draw(false);
+    } else {
+      for (let i = 0; i < 6; i++) emit();
+    }
+
+    new ResizeObserver(() => {
+      layout();
+      if (reduced) draw(false);
+    }).observe(canvas);
+
+    new IntersectionObserver(([e]) => (e.isIntersecting ? play() : pause())).observe(canvas);
+    document.addEventListener('visibilitychange', () => (document.hidden ? pause() : play()));
+
+    new MutationObserver(() => {
+      colors = readColors();
+      if (reduced) draw(false);
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    const host = canvas.parentElement!;
+    host.addEventListener('pointermove', (e) => {
+      const r = canvas.getBoundingClientRect();
+      mouse.x = e.clientX - r.left;
+      mouse.y = e.clientY - r.top;
+      mouse.active = e.pointerType === 'mouse';
+    });
+    host.addEventListener('pointerleave', () => (mouse.active = false));
+  }
+</script>
+
+<style>
+  .net {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse 80% 75% at 60% 45%, #000 30%, transparent 85%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 75% at 60% 45%, #000 30%, transparent 85%);
+  }
+</style>

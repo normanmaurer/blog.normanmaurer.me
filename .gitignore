@@ -1,6 +1,16 @@
-/.awestruct/
-/.sass-cache/
-/_site/
-/_tmp/
-Gemfile.lock
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+
+# environment variables
+.env
+.env.production
+
+# macOS
 .DS_Store

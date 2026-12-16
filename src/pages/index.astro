@@ -1,0 +1,626 @@
+---
+import Base from '../layouts/Base.astro';
+import Avatar from '../components/Avatar.astro';
+import Icon from '../components/Icon.astro';
+import NetworkCanvas from '../components/NetworkCanvas.astro';
+import { book, hero, links, site } from '../site.config';
+import { projects } from '../data/projects';
+import { talks } from '../data/talks';
+import { getPosts, postUrl, formatMonth, formatYearMonth, readingTime } from '../lib/posts';
+import { inline } from '../lib/text';
+
+const posts = (await getPosts()).slice(0, 4);
+const featuredLinks = links.filter((l) => l.featured);
+const featuredProjects = projects.filter((p) => p.featured);
+const recentTalks = talks.slice(0, 4);
+const shortcutLinks = links.filter((l) => l.key).slice(0, 3);
+
+// Bento layout on a 12-column grid: featured links share one row,
+// the remaining ones split the next row(s) evenly.
+const rest = links.length - featuredLinks.length;
+const spanFor = (n: number) => (n % 4 === 0 ? 3 : n % 3 === 0 ? 4 : n % 2 === 0 ? 6 : n === 1 ? 12 : 4);
+const featuredSpan = spanFor(featuredLinks.length);
+const restSpan = spanFor(rest);
+---
+
+<Base shortcuts>
+  <!-- ───────────── Hero ───────────── -->
+  <section class="hero">
+    <NetworkCanvas />
+    <div class="container hero-grid">
+      <div class="hero-text">
+        <p class="eyebrow status reveal" style="--i:0"><span class="dot" aria-hidden="true"></span>{hero.eyebrow}</p>
+        <h1 class="display reveal" style="--i:1" set:html={inline(hero.greeting)} />
+        <div class="intro reveal" style="--i:2">
+          {hero.intro.map((p) => <p set:html={inline(p)} />)}
+        </div>
+        <div class="hero-links reveal" style="--i:3">
+          {
+            featuredLinks.map((l, i) => (
+              <a href={l.href} class:list={['btn', i === 0 && 'btn-primary']} rel="me noopener">
+                <Icon name={l.icon} size={16} />
+                {l.label}
+              </a>
+            ))
+          }
+        </div>
+        <p class="tip reveal" style="--i:4">
+          <span>Shortcuts:</span>
+          {
+            shortcutLinks.map((l) => (
+              <span class="tip-item">
+                <kbd>{l.key!.toUpperCase()}</kbd> {l.label}
+              </span>
+            ))
+          }
+          <span class="tip-item">
+            <kbd data-mod-key>⌘K</kbd> Everything else
+          </span>
+        </p>
+      </div>
+
+      <div class="hero-photo reveal" style="--i:2">
+        <Avatar size={300} />
+        <span class="float chip f1"><Icon name="pin" size={13} /> {site.location}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── Elsewhere ───────────── -->
+  <section class="section" id="elsewhere">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Find me online</p>
+          <h2 class="display">Elsewhere</h2>
+        </div>
+      </div>
+      <ul class="link-grid">
+        {
+          links.map((l) => (
+            <li style={`--span:${l.featured ? featuredSpan : restSpan}`} class:list={[l.featured && 'is-featured']}>
+              <a href={l.href} class="card link-card" data-spotlight data-key={l.key} rel="me noopener">
+                <div class="lc-top">
+                  <span class="lc-icon">
+                    <Icon name={l.icon} size={22} />
+                  </span>
+                  {l.key && <kbd title={`Press ${l.key.toUpperCase()}`}>{l.key.toUpperCase()}</kbd>}
+                </div>
+                <div class="lc-body">
+                  <h3>{l.label}</h3>
+                  <p class="lc-handle">{l.handle}</p>
+                  <p class="lc-blurb">{l.blurb}</p>
+                </div>
+                <Icon name="arrow" size={18} class="lc-arrow" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- ───────────── Book ───────────── -->
+  <section class="section" id="book">
+    <div class="container">
+      <article class="card book" data-spotlight>
+        <div class="book-cover-wrap">
+          <a href={book.buyUrl} class="book-cover" aria-label={`${book.title} at ${book.publisher}`}>
+            <img src={book.cover} alt={`Cover of ${book.title}`} width="150" height="188" loading="lazy" />
+          </a>
+        </div>
+        <div class="book-text">
+          <p class="eyebrow">The book</p>
+          <h2 class="display">{book.title}</h2>
+          <div class="book-meta">
+            <span class="chip"><Icon name="book" size={13} /> {book.publisher}</span>
+            <span class="chip">{book.year}</span>
+            {book.coAuthor && <span class="chip">with {book.coAuthor}</span>}
+          </div>
+          <p class="book-desc">{book.description}</p>
+          <div class="book-actions">
+            <a href={book.buyUrl} class="btn btn-primary">
+              Get it from {book.publisher}
+              <Icon name="arrow" size={16} />
+            </a>
+            {
+              book.codeUrl && (
+                <a href={book.codeUrl} class="btn">
+                  <Icon name="github" size={16} /> Sample code
+                </a>
+              )
+            }
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ───────────── Open source ───────────── -->
+  <section class="section" id="open-source">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">What I work on</p>
+          <h2 class="display">Open source</h2>
+        </div>
+        <a href="/projects/" class="more-link">All projects <Icon name="arrow" size={15} /></a>
+      </div>
+      <ul class="proj-grid">
+        {
+          featuredProjects.map((p) => (
+            <li>
+              <a href={p.href} class="card proj" data-spotlight>
+                <div class="proj-top">
+                  {p.icon && <Icon name={p.icon} size={20} />}
+                  {p.role && <span class="chip">{p.role}</span>}
+                </div>
+                <h3>{p.name}</h3>
+                <p>{p.description}</p>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- ───────────── Writing & talks ───────────── -->
+  <section class="section" id="archive">
+    <div class="container split">
+      <div>
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">From the archive</p>
+            <h2 class="display">Writing</h2>
+          </div>
+          <a href="/blog/" class="more-link">All posts <Icon name="arrow" size={15} /></a>
+        </div>
+        <ul class="rows">
+          {
+            posts.map((p) => (
+              <li>
+                <a href={postUrl(p)} class="row">
+                  <span class="row-date">{formatMonth(p.data.date)}</span>
+                  <span>
+                    <span class="row-title">{p.data.title}</span>
+                    <span class="row-meta"> · {readingTime(p)} min</span>
+                  </span>
+                  <Icon name="arrow" size={16} class="row-end" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div>
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">On stage</p>
+            <h2 class="display">Talks</h2>
+          </div>
+          <a href="/presentations/" class="more-link">All talks <Icon name="arrow" size={15} /></a>
+        </div>
+        <ul class="rows">
+          {
+            recentTalks.map((t) => (
+              <li>
+                <a href={t.slides ?? t.video ?? '/presentations/'} class="row">
+                  <span class="row-date">{formatYearMonth(t.date)}</span>
+                  <span>
+                    <span class="row-title">{t.title}</span>
+                    <span class="row-meta"> · {t.event}</span>
+                  </span>
+                  <Icon name="arrow" size={16} class="row-end" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Hero */
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: clamp(3.5rem, 9vw, 7rem) clamp(3rem, 7vw, 5rem);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2rem, 6vw, 5rem);
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 1.5rem;
+    padding: 0.4rem 0.85rem 0.4rem 0.7rem;
+    color: var(--text-soft);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+
+  .dot {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-2);
+  }
+
+  .dot::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 1px solid var(--accent-2);
+    animation: ping 2.4s var(--ease) infinite;
+  }
+
+  @keyframes ping {
+    0% {
+      transform: scale(0.6);
+      opacity: 1;
+    }
+    80%,
+    100% {
+      transform: scale(1.8);
+      opacity: 0;
+    }
+  }
+
+  h1 {
+    margin: 0 0 1.5rem;
+    font-size: clamp(3.4rem, 9vw, 6.5rem);
+  }
+
+  .intro {
+    max-width: 58ch;
+  }
+
+  .intro p {
+    margin: 0 0 1rem;
+    font-size: clamp(1.05rem, 1.6vw, 1.18rem);
+    line-height: 1.7;
+    color: var(--text-soft);
+  }
+
+  .intro :global(em) {
+    font-style: normal;
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .hero-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 2rem;
+  }
+
+  .tip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin: 1.5rem 0 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .tip-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  @media (pointer: coarse) {
+    .tip {
+      display: none;
+    }
+  }
+
+  .hero-photo {
+    position: relative;
+    justify-self: center;
+  }
+
+  .float {
+    position: absolute;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    background: color-mix(in srgb, var(--bg) 70%, transparent);
+    box-shadow: var(--shadow);
+    animation: bob 6s ease-in-out infinite;
+  }
+
+  .f1 {
+    left: -1.5rem;
+    bottom: 14%;
+  }
+
+  @keyframes bob {
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+
+  @media (max-width: 860px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+    .hero-photo {
+      order: -1;
+      justify-self: start;
+    }
+    .hero-photo :global(.avatar) {
+      width: 160px;
+    }
+    .float {
+      display: none;
+    }
+  }
+
+  /* Elsewhere */
+  .link-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .link-grid > li {
+    grid-column: span var(--span, 4);
+  }
+
+  .is-featured .link-card {
+    min-height: 15rem;
+  }
+
+  @media (max-width: 900px) {
+    .link-grid > li {
+      grid-column: span 6;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .link-grid > li {
+      grid-column: span 12;
+    }
+    .is-featured .link-card {
+      min-height: 0;
+    }
+    .lc-top {
+      margin-bottom: 1rem;
+    }
+  }
+
+  .link-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.4rem;
+  }
+
+  .lc-top {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    margin-bottom: 2.25rem;
+  }
+
+  .lc-icon {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    color: var(--text);
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    transition:
+      color 0.3s,
+      transform 0.4s var(--ease);
+  }
+
+  .link-card:hover .lc-icon {
+    color: var(--accent);
+    transform: rotate(-6deg) scale(1.05);
+  }
+
+  .link-card :global(kbd) {
+    transition:
+      background 0.15s,
+      color 0.15s;
+  }
+
+  .link-card:global(.is-pressed) :global(kbd) {
+    color: var(--accent-ink);
+    background: var(--accent);
+  }
+
+  .lc-body h3 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .lc-handle {
+    margin: 0.1rem 0 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--accent);
+  }
+
+  .lc-blurb {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  .link-card :global(.lc-arrow) {
+    position: absolute;
+    right: 1.4rem;
+    bottom: 1.4rem;
+    color: var(--muted);
+    opacity: 0;
+    transform: translate(-4px, 4px);
+    transition:
+      opacity 0.3s,
+      transform 0.3s var(--ease);
+  }
+
+  .link-card:hover :global(.lc-arrow) {
+    opacity: 1;
+    color: var(--accent);
+    transform: none;
+  }
+
+  /* Book */
+  .book {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+    padding: clamp(1.75rem, 5vw, 3.5rem);
+    overflow: hidden;
+    border-radius: var(--radius-l);
+    background:
+      radial-gradient(600px 300px at 0% 100%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
+      radial-gradient(500px 300px at 100% 0%, color-mix(in srgb, var(--accent-2) 10%, transparent), transparent 70%),
+      var(--surface);
+  }
+
+  .book-cover-wrap {
+    perspective: 900px;
+    padding: 0.5rem 1.5rem 0.5rem 0.5rem;
+  }
+
+  .book-cover {
+    display: block;
+    width: 170px;
+    transform: rotateY(-22deg) rotateX(4deg);
+    transform-style: preserve-3d;
+    transition: transform 0.6s var(--ease);
+  }
+
+  .book-cover img {
+    width: 100%;
+    height: auto;
+    border-radius: 3px 8px 8px 3px;
+    box-shadow:
+      inset 4px 0 6px rgb(0 0 0 / 0.25),
+      18px 24px 40px -10px rgb(0 0 0 / 0.55),
+      4px 4px 0 -1px rgb(0 0 0 / 0.15);
+  }
+
+  .book:hover .book-cover {
+    transform: rotateY(-6deg) rotateX(0deg) translateY(-4px);
+  }
+
+  .book-text h2 {
+    margin: 0.35rem 0 1rem;
+    font-size: clamp(2.4rem, 5vw, 3.5rem);
+  }
+
+  .book-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .book-desc {
+    max-width: 62ch;
+    margin: 0 0 1.75rem;
+    color: var(--text-soft);
+  }
+
+  .book-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  @media (max-width: 720px) {
+    .book {
+      grid-template-columns: 1fr;
+    }
+    .book-cover {
+      width: 130px;
+    }
+  }
+
+  /* Projects */
+  .proj-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .proj {
+    display: block;
+    height: 100%;
+    padding: 1.4rem;
+  }
+
+  .proj-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    color: var(--text-soft);
+  }
+
+  .proj h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .proj p {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  /* Split */
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem, 5vw, 4rem);
+  }
+
+  .split .section-head h2 {
+    font-size: clamp(1.8rem, 3.2vw, 2.3rem);
+  }
+
+  .split .row {
+    grid-template-columns: 5.5rem 1fr auto;
+  }
+
+  @media (max-width: 900px) {
+    .split {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

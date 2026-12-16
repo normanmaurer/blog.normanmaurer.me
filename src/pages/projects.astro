@@ -1,0 +1,141 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { projects } from '../data/projects';
+
+const active = projects.filter((p) => !p.archived);
+const archived = projects.filter((p) => p.archived);
+---
+
+<Base title="Projects" description="Open source projects Norman Maurer works on: Netty, SwiftNIO, netty-tcnative and more.">
+  <section class="page-hero container">
+    <p class="eyebrow">Open source</p>
+    <h1 class="display">Things I <em>build</em> in the open.</h1>
+    <p>
+      Open source has been at the centre of my work for most of my career, both as part of my day job and out of
+      sheer passion. These are the projects I spend time on.
+    </p>
+  </section>
+
+  <section class="container">
+    <ul class="grid">
+      {
+        active.map((p) => (
+          <li>
+            <a href={p.href} class="card proj" data-spotlight>
+              <div class="top">
+                <span class="ico">{p.icon ? <Icon name={p.icon} size={20} /> : <Icon name="code" size={20} />}</span>
+                {p.role && <span class="chip">{p.role}</span>}
+              </div>
+              <h2>{p.name}</h2>
+              <p>{p.description}</p>
+              <span class="url">
+                {p.href.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')} <Icon name="arrow" size={13} />
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    {
+      archived.length > 0 && (
+        <>
+          <h2 class="sub display">Earlier work</h2>
+          <ul class="rows">
+            {archived.map((p) => (
+              <li>
+                <a href={p.href} class="row">
+                  <span class="row-date">{p.role ?? 'Author'}</span>
+                  <span>
+                    <span class="row-title">{p.name}</span>
+                    <span class="row-meta"> · {p.description}</span>
+                  </span>
+                  <Icon name="arrow" size={16} class="row-end" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+  </section>
+</Base>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .proj {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.5rem;
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.75rem;
+  }
+
+  .ico {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--text);
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  h2 {
+    margin: 0 0 0.45rem;
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+
+  .proj p {
+    flex: 1;
+    margin: 0 0 1.25rem;
+    font-size: 0.94rem;
+    color: var(--muted);
+  }
+
+  .url {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-soft);
+  }
+
+  .proj:hover .url {
+    color: var(--accent);
+  }
+
+  .sub {
+    margin: 4rem 0 1.25rem;
+    font-size: 2rem;
+    font-weight: 400;
+  }
+
+  .rows .row {
+    grid-template-columns: 11rem 1fr auto;
+  }
+
+  @media (max-width: 640px) {
+    .rows .row {
+      grid-template-columns: 1fr auto;
+    }
+  }
+</style>

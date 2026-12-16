@@ -1,0 +1,184 @@
+---
+import { render } from 'astro:content';
+import Base from '../../../../../layouts/Base.astro';
+import Icon from '../../../../../components/Icon.astro';
+import { getPosts, postParams, postUrl, formatDate, readingTime, type Post } from '../../../../../lib/posts';
+import { site } from '../../../../../site.config';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: postParams(post),
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+
+interface Props {
+  post: Post;
+  newer?: Post;
+  older?: Post;
+}
+
+const { post, newer, older } = Astro.props;
+const { Content } = await render(post);
+const ageYears = (Date.now() - post.data.date.valueOf()) / (365.25 * 24 * 3600 * 1000);
+const shareText = encodeURIComponent(`${post.data.title} by @normanmaurer`);
+const shareUrl = encodeURIComponent(new URL(postUrl(post), site.url).href);
+---
+
+<Base title={post.data.title} description={post.data.description} type="article" publishedTime={post.data.date}>
+  <article class="post">
+    <header class="narrow post-head">
+      <a href="/blog/" class="more-link back">← All writing</a>
+      <h1 class="display">{post.data.title}</h1>
+      <p class="meta">
+        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{readingTime(post)} min read</span>
+        {
+          post.data.updated && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>Updated {formatDate(post.data.updated)}</span>
+            </>
+          )
+        }
+      </p>
+      {
+        ageYears > 5 && (
+          <p class="aged">
+            <strong>From the archive.</strong> This post is from {post.data.date.getUTCFullYear()}. APIs and numbers may
+            have changed since, so check details against current releases.
+          </p>
+        )
+      }
+    </header>
+
+    <div class="narrow prose">
+      <Content />
+    </div>
+
+    <footer class="narrow post-foot">
+      <div class="share">
+        <span class="eyebrow">Share</span>
+        <a class="btn" href={`https://x.com/intent/post?text=${shareText}&url=${shareUrl}`} rel="noopener">
+          <Icon name="x" size={14} /> Post
+        </a>
+        <a class="btn" href={`https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}`} rel="noopener">
+          <Icon name="linkedin" size={14} /> Share
+        </a>
+      </div>
+
+      <nav class="pager" aria-label="More posts">
+        {
+          older ? (
+            <a href={postUrl(older)} class="card pager-card" data-spotlight>
+              <span class="eyebrow">← Older</span>
+              <span class="pager-title">{older.data.title}</span>
+            </a>
+          ) : (
+            <span />
+          )
+        }
+        {
+          newer && (
+            <a href={postUrl(newer)} class="card pager-card next" data-spotlight>
+              <span class="eyebrow">Newer →</span>
+              <span class="pager-title">{newer.data.title}</span>
+            </a>
+          )
+        }
+      </nav>
+    </footer>
+  </article>
+</Base>
+
+<style>
+  .post-head {
+    padding-block: clamp(2.5rem, 7vw, 5rem) 2.5rem;
+  }
+
+  .back {
+    margin-bottom: 2rem;
+  }
+
+  .post-head h1 {
+    margin: 0 0 1rem;
+    font-size: clamp(2.5rem, 6vw, 3.75rem);
+    line-height: 1.05;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .aged {
+    margin: 1.75rem 0 0;
+    padding: 0.85rem 1rem;
+    font-size: 0.9rem;
+    color: var(--text-soft);
+    background: color-mix(in srgb, var(--accent) 7%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+    border-radius: var(--radius-s);
+  }
+
+  .aged strong {
+    color: var(--text);
+  }
+
+  .post-foot {
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .share {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .share .btn {
+    height: 2.25rem;
+    font-size: 0.85rem;
+  }
+
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .pager-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 1.1rem 1.25rem;
+  }
+
+  .pager-card.next {
+    text-align: right;
+    grid-column: 2;
+  }
+
+  .pager-title {
+    font-weight: 550;
+    line-height: 1.35;
+  }
+
+  @media (max-width: 600px) {
+    .pager {
+      grid-template-columns: 1fr;
+    }
+    .pager-card.next {
+      grid-column: auto;
+    }
+  }
+</style>
