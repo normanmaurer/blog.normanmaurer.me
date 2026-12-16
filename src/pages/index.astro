@@ -6,10 +6,9 @@ import NetworkCanvas from '../components/NetworkCanvas.astro';
 import { book, hero, links, site } from '../site.config';
 import { projects } from '../data/projects';
 import { talks } from '../data/talks';
-import { getPosts, postUrl, formatMonth, formatYearMonth, readingTime } from '../lib/posts';
+import { formatYearMonth } from '../lib/posts';
 import { inline } from '../lib/text';
 
-const posts = (await getPosts()).slice(0, 4);
 const featuredLinks = links.filter((l) => l.featured);
 const featuredProjects = projects.filter((p) => p.featured);
 const recentTalks = talks.slice(0, 4);
@@ -165,59 +164,32 @@ const restSpan = spanFor(rest);
     </div>
   </section>
 
-  <!-- ───────────── Writing & talks ───────────── -->
-  <section class="section" id="archive">
-    <div class="container split">
-      <div>
-        <div class="section-head">
-          <div>
-            <p class="eyebrow">From the archive</p>
-            <h2 class="display">Writing</h2>
-          </div>
-          <a href="/blog/" class="more-link">All posts <Icon name="arrow" size={15} /></a>
+  <!-- ───────────── Talks ───────────── -->
+  <section class="section" id="talks">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">On stage</p>
+          <h2 class="display">Talks</h2>
         </div>
-        <ul class="rows">
-          {
-            posts.map((p) => (
-              <li>
-                <a href={postUrl(p)} class="row">
-                  <span class="row-date">{formatMonth(p.data.date)}</span>
-                  <span>
-                    <span class="row-title">{p.data.title}</span>
-                    <span class="row-meta"> · {readingTime(p)} min</span>
-                  </span>
-                  <Icon name="arrow" size={16} class="row-end" />
-                </a>
-              </li>
-            ))
-          }
-        </ul>
+        <a href="/presentations/" class="more-link">All talks <Icon name="arrow" size={15} /></a>
       </div>
-      <div>
-        <div class="section-head">
-          <div>
-            <p class="eyebrow">On stage</p>
-            <h2 class="display">Talks</h2>
-          </div>
-          <a href="/presentations/" class="more-link">All talks <Icon name="arrow" size={15} /></a>
-        </div>
-        <ul class="rows">
-          {
-            recentTalks.map((t) => (
-              <li>
-                <a href={t.slides ?? t.video ?? '/presentations/'} class="row">
-                  <span class="row-date">{formatYearMonth(t.date)}</span>
-                  <span>
-                    <span class="row-title">{t.title}</span>
-                    <span class="row-meta"> · {t.event}</span>
-                  </span>
-                  <Icon name="arrow" size={16} class="row-end" />
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
+      <ul class="rows">
+        {
+          recentTalks.map((t) => (
+            <li>
+              <a href={t.slides ?? t.video ?? '/presentations/'} class="row">
+                <span class="row-date">{formatYearMonth(t.date)}</span>
+                <span>
+                  <span class="row-title">{t.title}</span>
+                  <span class="row-meta"> · {t.event}</span>
+                </span>
+                <Icon name="arrow" size={16} class="row-end" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </section>
 </Base>
@@ -601,26 +573,5 @@ const restSpan = spanFor(rest);
     font-size: 0.92rem;
     line-height: 1.55;
     color: var(--muted);
-  }
-
-  /* Split */
-  .split {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: clamp(2rem, 5vw, 4rem);
-  }
-
-  .split .section-head h2 {
-    font-size: clamp(1.8rem, 3.2vw, 2.3rem);
-  }
-
-  .split .row {
-    grid-template-columns: 5.5rem 1fr auto;
-  }
-
-  @media (max-width: 900px) {
-    .split {
-      grid-template-columns: 1fr;
-    }
   }
 </style>

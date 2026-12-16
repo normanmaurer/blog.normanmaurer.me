@@ -1,16 +1,15 @@
 ---
 /**
- * ⌘K / Ctrl+K / "/" command palette. Lists pages, accounts, posts and talks.
+ * ⌘K / Ctrl+K / "/" command palette. Lists pages, accounts and talks.
  * On pages that opt in (`shortcuts` on the layout), single-key shortcuts from
  * `site.config.ts` jump straight to an account.
  */
 import { links, nav } from '../site.config';
 import { talks } from '../data/talks';
-import { getPosts, postUrl, formatMonth, formatYearMonth } from '../lib/posts';
+import { formatYearMonth } from '../lib/posts';
 
 type Item = { group: string; label: string; hint?: string; href: string; key?: string; external?: boolean };
 
-const posts = await getPosts();
 const items: Item[] = [
   { group: 'Pages', label: 'Home', href: '/' },
   ...nav.map((n) => ({ group: 'Pages', label: n.label, href: n.href })),
@@ -22,7 +21,6 @@ const items: Item[] = [
     key: l.key,
     external: true,
   })),
-  ...posts.map((p) => ({ group: 'Writing', label: p.data.title, hint: formatMonth(p.data.date), href: postUrl(p) })),
   ...talks
     .filter((t) => t.slides || t.video)
     .map((t) => ({
@@ -40,7 +38,7 @@ const items: Item[] = [
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
       <input
         type="text"
-        placeholder="Search posts, talks, accounts…"
+        placeholder="Search talks, accounts…"
         autocomplete="off"
         spellcheck="false"
         aria-controls="cmdk-list"

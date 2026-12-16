@@ -128,7 +128,6 @@ export const book = {
 
 /** Top navigation. */
 export const nav = [
-  { label: 'Writing', href: '/blog/' },
   { label: 'Talks', href: '/presentations/' },
   { label: 'Projects', href: '/projects/' },
 ];
