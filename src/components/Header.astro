@@ -1,0 +1,190 @@
+---
+import Icon from './Icon.astro';
+import { nav, site } from '../site.config';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href || path.startsWith(href);
+---
+
+<header class="site-header">
+  <div class="container bar">
+    <a href="/" class="brand" aria-label={`${site.name}: home`}>
+      <span class="mark" aria-hidden="true">nm</span>
+      <span class="brand-name">{site.name}</span>
+    </a>
+
+    <nav aria-label="Main">
+      <ul>
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="actions">
+      <button type="button" class="pill" data-cmdk-open aria-label="Search and jump (Command K)">
+        <Icon name="search" size={15} />
+        <span class="pill-label">Jump to…</span>
+        <kbd data-mod-key>⌘K</kbd>
+      </button>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle colour theme">
+        <Icon name="sun" size={18} class="sun" />
+        <Icon name="moon" size={18} class="moon" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: saturate(160%) blur(14px);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
+    background: color-mix(in srgb, var(--bg) 72%, transparent);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    height: 4rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .mark {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--accent-ink);
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-radius: 9px;
+    transition: transform 0.4s var(--ease);
+  }
+
+  .brand:hover .mark {
+    transform: rotate(-8deg) scale(1.05);
+  }
+
+  nav {
+    margin-left: auto;
+  }
+
+  nav ul {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  nav a {
+    display: block;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.92rem;
+    color: var(--text-soft);
+    border-radius: 999px;
+    transition:
+      color 0.2s,
+      background 0.2s;
+  }
+
+  nav a:hover,
+  nav a[aria-current='page'] {
+    color: var(--text);
+    background: var(--surface);
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .pill,
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2.25rem;
+    color: var(--text-soft);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.85rem;
+    transition:
+      color 0.2s,
+      border-color 0.2s;
+  }
+
+  .pill {
+    padding: 0 0.4rem 0 0.8rem;
+  }
+
+  .pill kbd {
+    height: 1.4rem;
+    border-radius: 999px;
+  }
+
+  .icon-btn {
+    justify-content: center;
+    width: 2.25rem;
+  }
+
+  .pill:hover,
+  .icon-btn:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  /* Theme toggle icon swap */
+  .icon-btn :global(.moon) {
+    display: none;
+  }
+  :global(:root[data-theme='light']) .icon-btn :global(.sun) {
+    display: none;
+  }
+  :global(:root[data-theme='light']) .icon-btn :global(.moon) {
+    display: block;
+  }
+
+  @media (max-width: 760px) {
+    .brand-name,
+    .pill-label,
+    .pill kbd {
+      display: none;
+    }
+    .pill {
+      width: 2.25rem;
+      padding: 0;
+      justify-content: center;
+    }
+    .bar {
+      gap: 0.75rem;
+    }
+    nav a {
+      padding-inline: 0.55rem;
+    }
+  }
+</style>

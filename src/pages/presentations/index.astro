@@ -1,0 +1,104 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { talks } from '../../data/talks';
+import { links } from '../../site.config';
+import { formatYearMonth } from '../../lib/posts';
+
+const speakerdeck = links.find((l) => l.icon === 'speakerdeck');
+---
+
+<Base title="Talks" description="Conference talks and presentations by Norman Maurer on Netty, Vert.x and JVM performance.">
+  <section class="page-hero container">
+    <p class="eyebrow">Talks & presentations</p>
+    <h1 class="display">Talking about <em>fast</em> networking.</h1>
+    <p>
+      Slides and recordings from conferences, meetups and company tech talks. Most are about Netty, async I/O and
+      squeezing performance out of the JVM.
+      {
+        speakerdeck && (
+          <>
+            {' '}
+            Newer decks are on <a href={speakerdeck.href}>Speaker Deck</a>.
+          </>
+        )
+      }
+    </p>
+  </section>
+
+  <section class="container">
+    <ul class="rows talks">
+      {
+        talks.map((t) => (
+          <li class="talk">
+            <span class="row-date">{formatYearMonth(t.date)}</span>
+            <div>
+              <h2 class="talk-title">{t.title}</h2>
+              <p class="row-meta">
+                {t.event}
+                {t.note && <> · {t.note}</>}
+              </p>
+            </div>
+            <div class="talk-links">
+              {t.slides && (
+                <a href={t.slides} class="btn">
+                  <Icon name="slides" size={15} /> Slides
+                </a>
+              )}
+              {t.video && (
+                <a href={t.video} class="btn">
+                  <Icon name="play" size={15} /> Video
+                </a>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .page-hero a {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 3px;
+  }
+
+  .talk {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.1rem 0.25rem;
+  }
+
+  .talk-title {
+    margin: 0;
+    font-size: 1.02rem;
+    font-weight: 550;
+    line-height: 1.35;
+  }
+
+  .talk-links {
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  .talk-links .btn {
+    height: 2.1rem;
+    padding: 0 0.85rem;
+    font-size: 0.82rem;
+  }
+
+  @media (max-width: 680px) {
+    .talk {
+      grid-template-columns: 1fr;
+      gap: 0.4rem;
+    }
+    .talk-links {
+      margin-top: 0.4rem;
+    }
+  }
+</style>

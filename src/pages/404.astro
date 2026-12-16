@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Not found">
+  <section class="page-hero container nf">
+    <p class="eyebrow">404 · Connection reset by peer</p>
+    <h1 class="display">This page took a <em>different route</em>.</h1>
+    <p>The page you were looking for doesn’t exist (anymore). Head back home, or press <kbd data-mod-key>⌘K</kbd> to search.</p>
+    <p class="actions">
+      <a href="/" class="btn btn-primary">Take me home</a>
+      <button type="button" class="btn" data-cmdk-open>Search</button>
+    </p>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    min-height: 50vh;
+  }
+  .actions {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 2rem !important;
+  }
+</style>
