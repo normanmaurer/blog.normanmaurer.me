@@ -1,6 +1,6 @@
 ---
-import Icon from './Icon.astro';
-import { nav, site } from '../site.config';
+import Icon from '../../components/Icon.astro';
+import { nav, site } from '../../site.config';
 
 const path = Astro.url.pathname;
 const isActive = (href: string) => path === href || path.startsWith(href);

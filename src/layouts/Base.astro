@@ -4,13 +4,16 @@ import '@fontsource-variable/jetbrains-mono';
 import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
 import '../styles/global.css';
+import '../styles/rfc.css';
 
 import fs from 'node:fs';
 import path from 'node:path';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
+import ClassicHeader from '../designs/classic/Header.astro';
+import ClassicFooter from '../designs/classic/Footer.astro';
+import RfcHeader from '../designs/rfc/Header.astro';
+import RfcFooter from '../designs/rfc/Footer.astro';
 import CommandPalette from '../components/CommandPalette.astro';
-import { site } from '../site.config';
+import { design, site } from '../site.config';
 
 interface Props {
   title?: string;
@@ -30,10 +33,14 @@ const image = Astro.props.image ?? (hasPhoto ? site.photo : undefined);
 const fullTitle = title ? `${title} · ${site.name}` : `${site.title}: Distinguished Engineer, Netty & SwiftNIO`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
+const Header = design === 'rfc' ? RfcHeader : ClassicHeader;
+const Footer = design === 'rfc' ? RfcFooter : ClassicFooter;
+const themeColor =
+  design === 'rfc' ? { dark: '#0f2350', light: '#f4f1e8' } : { dark: '#08090d', light: '#faf9f6' };
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-design={design}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -43,8 +50,8 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/atom+xml" title={`${site.name}: writing`} href="/blog.atom" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta name="theme-color" content="#08090d" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={themeColor.dark} media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content={themeColor.light} media="(prefers-color-scheme: light)" />
     <meta name="author" content={site.name} />
     <meta name="generator" content={Astro.generator} />
 

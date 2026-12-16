@@ -6,6 +6,15 @@
  */
 import type { IconName } from './components/Icon.astro';
 
+/**
+ * Which design the whole site uses:
+ *  - 'classic' — dark, card-based start page with the animated network background
+ *  - 'rfc'     — light "protocol spec" look: blueprint paper, RFC header,
+ *                accounts drawn as a packet-header diagram (dark mode = blueprint)
+ * Change it, run `npm run dev` / deploy, done. All content below is shared.
+ */
+export const design: 'classic' | 'rfc' = 'classic';
+
 export const site = {
   name: 'Norman Maurer',
   /** Used for <title> and social previews. */
@@ -34,6 +43,17 @@ export const hero = {
   ],
 };
 
+/** Settings only used by the 'rfc' design. */
+export const rfc = {
+  /** Shown as "Request for Comments: …". 0x4E4D is "NM" in ASCII. */
+  number: '0x4E4D',
+  category: 'Human, Standards Track',
+  organization: 'Apple',
+  /** Big headline on the start page. Text wrapped in *asterisks* is highlighted. */
+  headline: 'Keeping massive-scale systems *fast, scalable* & resilient.',
+  photoCaption: 'Figure 1: The author.',
+};
+
 export type SocialLink = {
   label: string;
   handle: string;
@@ -45,6 +65,11 @@ export type SocialLink = {
   key?: string;
   /** Show this link in the hero and on a big card. */
   featured?: boolean;
+  /**
+   * 'rfc' design only: width of this field in the packet-header diagram
+   * (a row is 32 bits). Fields that don't fill a row are stretched to fit.
+   */
+  bits?: number;
 };
 
 /**
@@ -54,6 +79,7 @@ export type SocialLink = {
 export const links: SocialLink[] = [
   {
     label: 'GitHub',
+    bits: 16,
     handle: '@normanmaurer',
     href: 'https://github.com/normanmaurer',
     icon: 'github',
@@ -63,6 +89,7 @@ export const links: SocialLink[] = [
   },
   {
     label: 'LinkedIn',
+    bits: 16,
     handle: 'in/normanmaurer',
     href: 'https://www.linkedin.com/in/normanmaurer',
     icon: 'linkedin',
@@ -72,6 +99,7 @@ export const links: SocialLink[] = [
   },
   {
     label: 'X',
+    bits: 10,
     handle: '@normanmaurer',
     href: 'https://x.com/normanmaurer',
     icon: 'x',
@@ -81,6 +109,7 @@ export const links: SocialLink[] = [
   },
   {
     label: 'Speaker Deck',
+    bits: 22,
     handle: 'normanmaurer',
     href: 'https://speakerdeck.com/normanmaurer',
     icon: 'speakerdeck',
@@ -89,6 +118,7 @@ export const links: SocialLink[] = [
   },
   {
     label: 'Netty',
+    bits: 32,
     handle: 'netty.io',
     href: 'https://netty.io',
     icon: 'netty',

@@ -1,0 +1,169 @@
+---
+import Icon from '../../components/Icon.astro';
+import { nav, site } from '../../site.config';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href || path.startsWith(href);
+const rev = new Date().toISOString().slice(0, 7);
+const host = new URL(site.url).host;
+---
+
+<header class="rfc-header">
+  <div class="container bar">
+    <a href="/" class="brand" aria-label={`${site.name}: home`}>{host}</a>
+    <span class="rev">rev. {rev}</span>
+
+    <nav aria-label="Main">
+      <ul>
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="actions">
+      <button type="button" class="tool" data-cmdk-open aria-label="Search and jump (Command K)">
+        <Icon name="search" size={14} />
+        <span class="tool-label"><span data-mod-key>⌘K</span> Search</span>
+      </button>
+      <button type="button" class="tool square" data-theme-toggle aria-label="Toggle paper / blueprint theme">
+        <Icon name="sun" size={16} class="sun" />
+        <Icon name="moon" size={16} class="moon" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .rfc-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+    height: 3.75rem;
+    border-bottom: var(--rule);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+  }
+
+  .brand {
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .rev {
+    color: var(--muted);
+  }
+
+  nav {
+    margin-left: auto;
+  }
+
+  nav ul {
+    display: flex;
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  nav a {
+    color: var(--text);
+    padding-block: 0.25rem;
+    border-bottom: 1.5px solid transparent;
+  }
+
+  nav a:hover {
+    color: var(--accent-2);
+  }
+
+  nav a[aria-current='page'] {
+    border-bottom-color: var(--accent-2);
+  }
+
+  .actions {
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  .tool {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    height: 2rem;
+    padding: 0 0.7rem;
+    font: inherit;
+    color: var(--text);
+    background: transparent;
+    border: var(--rule);
+    border-radius: var(--radius-s);
+    cursor: pointer;
+  }
+
+  .tool:hover {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .square {
+    width: 2rem;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .tool :global(.moon) {
+    display: none;
+  }
+  :global(:root[data-theme='dark']) .tool :global(.sun) {
+    display: none;
+  }
+  :global(:root[data-theme='dark']) .tool :global(.moon) {
+    display: block;
+  }
+
+  @media (max-width: 760px) {
+    .rev,
+    .tool-label {
+      display: none;
+    }
+    .bar {
+      gap: 1rem;
+    }
+    nav ul {
+      gap: 0.9rem;
+    }
+    .tool {
+      width: 2rem;
+      padding: 0;
+      justify-content: center;
+    }
+  }
+
+  @media (max-width: 480px) {
+    /* ⌘K is keyboard-centric; keep the bar uncluttered on phones. */
+    .tool[data-cmdk-open] {
+      display: none;
+    }
+    .bar {
+      gap: 0.75rem;
+      font-size: 0.78rem;
+    }
+    nav ul {
+      gap: 0.7rem;
+    }
+  }
+</style>

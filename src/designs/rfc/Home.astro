@@ -1,0 +1,705 @@
+---
+/** Start page for the 'rfc' design. All content comes from site.config.ts / data/. */
+import fs from 'node:fs';
+import path from 'node:path';
+import Icon from '../../components/Icon.astro';
+import { book, hero, links, rfc, site, type SocialLink } from '../../site.config';
+import { projects } from '../../data/projects';
+import { talks } from '../../data/talks';
+import { getPosts, postUrl, formatMonth, formatYearMonth } from '../../lib/posts';
+import { inline } from '../../lib/text';
+
+const posts = (await getPosts()).slice(0, 5);
+const recentTalks = talks.slice(0, 5);
+const featuredProjects = projects.filter((p) => p.featured);
+const hasPhoto = fs.existsSync(path.join(process.cwd(), 'public', site.photo));
+
+const month = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date());
+const [first, ...restNames] = site.name.split(/\s+/);
+const surname = restNames.at(-1) ?? first;
+const initials = (full: string) => {
+  const parts = full.split(/\s+/);
+  const last = parts.pop()!;
+  return `${parts.map((p) => `${p[0]}.`).join(' ')} ${last}`;
+};
+const citeKey = `${surname.toUpperCase()}${book.year}`;
+const authors = book.coAuthor ? `${surname}, ${first[0]}. and ${initials(book.coAuthor)}` : `${surname}, ${first[0]}.`;
+
+// Pack links into 32-bit rows. A field that doesn't fit starts a new row and
+// the previous row's last field is stretched so every row is exactly 32 bits.
+type Field = { link: SocialLink; bits: number };
+const rows: Field[][] = [];
+let row: Field[] = [];
+let used = 0;
+const close = () => {
+  if (!row.length) return;
+  row[row.length - 1].bits += 32 - used;
+  rows.push(row);
+  row = [];
+  used = 0;
+};
+for (const link of links) {
+  const bits = Math.max(4, Math.min(32, link.bits ?? 16));
+  if (used + bits > 32) close();
+  row.push({ link, bits });
+  used += bits;
+  if (used === 32) close();
+}
+close();
+const fields = rows.flat();
+const ruler = Array.from({ length: 32 }, (_, i) => (i % 8 === 0 || i === 31 ? String(i) : ''));
+---
+
+<div class="container rfc-home">
+  <!-- RFC document header -->
+  <div class="doc-head mono">
+    <div>
+      <span>Network Working Group</span>
+      <span>Request for Comments: {rfc.number}</span>
+      <span>Category: {rfc.category}</span>
+    </div>
+    <div class="r">
+      <span>{first[0]}. {surname}</span>
+      <span>{rfc.organization}</span>
+      <span>{month}</span>
+    </div>
+  </div>
+
+  <!-- Title + abstract + figure -->
+  <section class="hero">
+    <div>
+      <p class="eyebrow">{hero.eyebrow}</p>
+      <h1 class="display" set:html={inline(rfc.headline)} />
+      <div class="abstract">
+        <h2 class="mono">Abstract</h2>
+        {hero.intro.map((p) => <p set:html={inline(p)} />)}
+      </div>
+    </div>
+    <figure class="fig">
+      <svg viewBox="0 0 330 330" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+        <circle cx="165" cy="165" r="131" stroke-dasharray="3 5"></circle>
+        <circle cx="165" cy="165" r="150"></circle>
+        <path d="M165 0v26M165 304v26M0 165h26M304 165h26"></path>
+        <path class="sig" d="M40 40l14 14M290 40l-14 14M40 290l14-14M290 290l-14-14"></path>
+        <text x="172" y="20" font-size="10" stroke="none" fill="currentColor">0°</text>
+        <text x="300" y="158" font-size="10" stroke="none" fill="currentColor">90°</text>
+      </svg>
+      {
+        hasPhoto ? (
+          <img src={site.photo} alt={`Portrait of ${site.name}`} width="262" height="262" fetchpriority="high" />
+        ) : (
+          <div class="mono-fallback display" role="img" aria-label={site.name}>
+            {first[0]}
+            {surname[0]}
+          </div>
+        )
+      }
+      <figcaption class="mono">{rfc.photoCaption}</figcaption>
+    </figure>
+  </section>
+
+  <!-- §1 Accounts as a packet header -->
+  <section class="sec" id="endpoints">
+    <div class="sec-head">
+      <span class="n mono">§1</span>
+      <h2 class="display">Endpoint Header Format</h2>
+      <p class="mono hint">press a key or click a field to connect →</p>
+    </div>
+    <div class="ruler mono" aria-hidden="true">{ruler.map((r) => <span>{r}</span>)}</div>
+    <div class="packet">
+      {
+        fields.map(({ link, bits }, i) => (
+          <a
+            href={link.href}
+            class:list={['field', i === 0 && 'hot']}
+            style={`--span:${bits}`}
+            data-key={link.key}
+            rel="me noopener"
+          >
+            <span class="w mono">{bits >= 14 ? `${bits} bits` : bits}</span>
+            <span class="name">
+              <Icon name={link.icon} size={16} /> {link.label}
+            </span>
+            <span class="meta mono">
+              <span>{link.handle}</span>
+              {link.key && <span>[{link.key.toUpperCase()}]</span>}
+            </span>
+          </a>
+        ))
+      }
+      <div class="field opt" style="--span:32">
+        <span class="w mono">options (variable)</span>
+        <span class="name">
+          <Icon name="book" size={16} /> {book.title} · {book.publisher}, {book.year}
+        </span>
+        <span class="meta mono">
+          <span>
+            <a href="#references">See [{citeKey}]</a> · <a href={book.buyUrl}>Get the book →</a>
+            {book.codeUrl && <> · <a href={book.codeUrl}>Sample code →</a></>}
+          </span>
+          {book.coAuthor && <span>with {book.coAuthor}</span>}
+        </span>
+      </div>
+    </div>
+    <p class="caption mono">
+      Figure 2: Endpoint header. Fields are transmitted in network byte order. Options are present when the reader is
+      interested in books.
+    </p>
+  </section>
+
+  <!-- §2 Implementations -->
+  <section class="sec" id="implementations">
+    <div class="sec-head">
+      <span class="n mono">§2</span>
+      <h2 class="display">Implementations</h2>
+      <a href="/projects/" class="more-link mono">All projects →</a>
+    </div>
+    <table class="impl">
+      <thead class="mono">
+        <tr><th>Name</th><th>Role</th><th>Description</th><th></th></tr>
+      </thead>
+      <tbody>
+        {
+          featuredProjects.map((p) => (
+            <tr>
+              <td class="pname">
+                <a href={p.href}>{p.name}</a>
+              </td>
+              <td class="mono role">{p.role}</td>
+              <td class="desc">{p.description}</td>
+              <td class="go">
+                <a href={p.href} aria-label={p.name}>
+                  <Icon name="arrow" size={15} />
+                </a>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <!-- §3 References (the book) -->
+  <section class="sec" id="references">
+    <div class="sec-head">
+      <span class="n mono">§3</span>
+      <h2 class="display">Normative References</h2>
+    </div>
+    <div class="ref">
+      <a href={book.buyUrl} class="cover" aria-label={`${book.title} at ${book.publisher}`}>
+        <img src={book.cover} alt={`Cover of ${book.title}`} width="150" height="188" loading="lazy" />
+      </a>
+      <div>
+        <p class="cite mono">
+          <span class="key">[{citeKey}]</span>
+          {authors}, “{book.title}”, {book.publisher}, {book.year}.
+        </p>
+        <p class="ref-desc">{book.description}</p>
+        <div class="actions">
+          <a href={book.buyUrl} class="btn btn-primary">Get it from {book.publisher} →</a>
+          {
+            book.codeUrl && (
+              <a href={book.codeUrl} class="btn">
+                <Icon name="github" size={14} /> Sample code
+              </a>
+            )
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- §4 / §5 Writing & Talks -->
+  <section class="sec two">
+    <div>
+      <div class="sec-head">
+        <span class="n mono">§4</span>
+        <h2 class="display">Writing</h2>
+        <a href="/blog/" class="more-link mono">All →</a>
+      </div>
+      <ol class="toc">
+        {
+          posts.map((p, i) => (
+            <li>
+              <a href={postUrl(p)}>
+                <span class="num mono">4.{i + 1}.</span>
+                <span class="t">{p.data.title}</span>
+                <span class="dots" aria-hidden="true" />
+                <span class="d mono">{formatMonth(p.data.date)}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+    <div>
+      <div class="sec-head">
+        <span class="n mono">§5</span>
+        <h2 class="display">Talks</h2>
+        <a href="/presentations/" class="more-link mono">All →</a>
+      </div>
+      <ol class="toc">
+        {
+          recentTalks.map((t, i) => (
+            <li>
+              <a href={t.slides ?? t.video ?? '/presentations/'}>
+                <span class="num mono">5.{i + 1}.</span>
+                <span class="t">
+                  {t.title} <span class="ev">· {t.event}</span>
+                </span>
+                <span class="dots" aria-hidden="true" />
+                <span class="d mono">{formatYearMonth(t.date)}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+</div>
+
+<style>
+  .mono {
+    font-family: var(--font-mono);
+  }
+
+  /* Document header */
+  .doc-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+    padding-top: 2.25rem;
+    font-size: 0.82rem;
+    line-height: 1.75;
+    color: var(--text-soft);
+  }
+  .doc-head div {
+    display: flex;
+    flex-direction: column;
+  }
+  .doc-head .r {
+    text-align: right;
+  }
+
+  /* Hero */
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 3rem;
+    align-items: center;
+    padding: 2.5rem 0 1rem;
+  }
+  .hero .eyebrow {
+    margin: 0 0 1rem;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(3rem, 7.2vw, 5.6rem);
+    line-height: 0.98;
+  }
+  .abstract {
+    margin-top: 2rem;
+    max-width: 64ch;
+  }
+  .abstract h2 {
+    margin: 0 0 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent-2);
+  }
+  .abstract p {
+    margin: 0 0 0.9rem;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--text-soft);
+  }
+  .abstract :global(em) {
+    font-style: normal;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .fig {
+    position: relative;
+    justify-self: center;
+    width: min(330px, 100%);
+    aspect-ratio: 1;
+    margin: 0 0 2rem;
+    color: var(--text);
+  }
+  .fig svg {
+    position: absolute;
+    inset: 0;
+    font-family: var(--font-mono);
+    color: var(--text);
+  }
+  .fig svg text {
+    fill: var(--muted);
+  }
+  .fig .sig {
+    stroke: var(--accent-2);
+  }
+  .fig img,
+  .mono-fallback {
+    position: absolute;
+    inset: 10.3%;
+    width: 79.4%;
+    height: 79.4%;
+    border-radius: 50%;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.05);
+  }
+  :global(:root[data-theme='light']) .fig img {
+    mix-blend-mode: multiply;
+  }
+  :global(:root[data-theme='dark']) .fig img {
+    filter: grayscale(1) contrast(1.1) brightness(0.95) sepia(0.4) hue-rotate(185deg) saturate(1.6);
+  }
+  .mono-fallback {
+    display: grid;
+    place-items: center;
+    font-size: 6rem;
+    font-style: italic;
+    background: var(--surface);
+  }
+  figcaption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2rem;
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--text-soft);
+  }
+
+  /* Sections */
+  .sec {
+    margin-top: 4.5rem;
+  }
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .sec-head .n {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent-2);
+  }
+  .sec-head h2 {
+    margin: 0;
+    font-size: clamp(2rem, 3.6vw, 2.6rem);
+  }
+  .sec-head .hint,
+  .sec-head .more-link {
+    margin: 0 0 0 auto;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .sec-head .more-link:hover {
+    color: var(--accent-2);
+  }
+
+  /* Packet diagram */
+  .ruler {
+    display: grid;
+    grid-template-columns: repeat(32, 1fr);
+    margin-bottom: 0.3rem;
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+  .ruler span:nth-child(8n + 1) {
+    color: var(--text);
+  }
+  .ruler span:last-child {
+    text-align: right;
+  }
+  .packet {
+    display: grid;
+    grid-template-columns: repeat(32, minmax(0, 1fr));
+    border-top: var(--rule);
+    border-left: var(--rule);
+    background: var(--surface);
+  }
+  .field {
+    position: relative;
+    grid-column: span var(--span);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.25rem;
+    min-height: 5.5rem;
+    padding: 0.8rem 0.95rem;
+    border-right: var(--rule);
+    border-bottom: var(--rule);
+    color: var(--text);
+    transition:
+      background 0.15s,
+      color 0.15s;
+  }
+  a.field:hover,
+  .field:global(.is-pressed) {
+    background: var(--text);
+    color: var(--bg);
+  }
+  .field.hot {
+    background: var(--accent-2);
+    color: #fff;
+  }
+  .field.hot:hover {
+    background: var(--text);
+  }
+  .field .w {
+    position: absolute;
+    top: 0.55rem;
+    right: 0.7rem;
+    font-size: 0.66rem;
+    opacity: 0.65;
+  }
+  .field .name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+  .field .meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.75rem;
+    opacity: 0.8;
+  }
+  .field .meta > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .opt {
+    background: repeating-linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--text) 5%, transparent) 0 6px,
+      transparent 6px 12px
+    );
+  }
+  .opt a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .opt a:hover {
+    color: var(--accent-2);
+  }
+  .caption {
+    margin: 0.85rem 0 0;
+    font-size: 0.78rem;
+    color: var(--text-soft);
+  }
+
+  /* Implementations table */
+  .impl {
+    width: 100%;
+    border-collapse: collapse;
+    border-top: var(--rule);
+    border-bottom: var(--rule);
+  }
+  .impl th {
+    padding: 0.6rem 1rem 0.6rem 0;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-align: left;
+    color: var(--muted);
+    border-bottom: var(--rule);
+  }
+  .impl td {
+    padding: 1rem 1rem 1rem 0;
+    vertical-align: top;
+    border-bottom: 1px dashed var(--border);
+  }
+  .impl tr:last-child td {
+    border-bottom: 0;
+  }
+  .pname a {
+    font-weight: 600;
+    font-size: 1.05rem;
+    white-space: nowrap;
+  }
+  .pname a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .role {
+    font-size: 0.8rem;
+    color: var(--accent-2);
+    white-space: nowrap;
+  }
+  .desc {
+    color: var(--text-soft);
+    font-size: 0.95rem;
+  }
+  .go {
+    width: 1.5rem;
+    color: var(--muted);
+  }
+  .go a:hover {
+    color: var(--accent-2);
+  }
+
+  /* Reference */
+  .ref {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2.25rem;
+    align-items: start;
+    padding: 1.75rem;
+    border: var(--rule);
+    background: var(--surface);
+  }
+  .cover img {
+    width: 140px;
+    height: auto;
+    border: var(--rule);
+    box-shadow: 8px 8px 0 color-mix(in srgb, var(--accent-2) 35%, transparent);
+  }
+  .cite {
+    margin: 0 0 1rem;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--text);
+  }
+  .cite .key {
+    margin-right: 0.75rem;
+    font-weight: 700;
+    color: var(--accent-2);
+  }
+  .ref-desc {
+    max-width: 70ch;
+    margin: 0 0 1.5rem;
+    color: var(--text-soft);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  /* Writing & Talks as a table of contents */
+  .two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3.5rem;
+  }
+  .two .sec-head h2 {
+    font-size: 2rem;
+  }
+  .toc {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: var(--rule);
+  }
+  .toc a {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .toc .num {
+    flex: none;
+    width: 2.4rem;
+    font-size: 0.78rem;
+    color: var(--accent-2);
+  }
+  .toc .t {
+    font-weight: 550;
+    line-height: 1.35;
+  }
+  .toc .ev {
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .toc .dots {
+    flex: 1;
+    min-width: 1.5rem;
+    border-bottom: 2px dotted var(--border);
+    transform: translateY(-0.3em);
+  }
+  .toc .d {
+    flex: none;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .toc a:hover .t {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 900px) {
+    .hero,
+    .two {
+      grid-template-columns: 1fr;
+    }
+    .fig {
+      order: -1;
+      width: 220px;
+      justify-self: start;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .doc-head {
+      font-size: 0.7rem;
+    }
+    .ruler {
+      display: none;
+    }
+    .packet {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .field {
+      grid-column: auto;
+    }
+    .field .name {
+      padding-right: 6.5rem;
+    }
+    .field .meta {
+      flex-wrap: wrap;
+    }
+    .field .meta > span:first-child {
+      white-space: normal;
+    }
+    .sec-head .hint {
+      display: none;
+    }
+    .impl thead {
+      display: none;
+    }
+    .impl tr {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      padding: 0.9rem 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .impl td {
+      padding: 0.1rem 0;
+      border: 0;
+    }
+    .impl .desc {
+      grid-column: 1 / -1;
+      padding-top: 0.35rem;
+    }
+    .impl .go {
+      display: none;
+    }
+    .ref {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -588,6 +588,13 @@ a.row:hover .row-end {
   font-family: inherit;
 }
 
+/* Show code exactly as written (no `!=` → `≠` style ligatures). */
+.prose code,
+.prose pre {
+  font-variant-ligatures: none;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
 .astro-code,
 .astro-code span {
   color: var(--shiki-dark);

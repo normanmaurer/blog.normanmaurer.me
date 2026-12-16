@@ -1,0 +1,246 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   'rfc' design — "protocol specification" look.
+   Light = engineering paper, dark = blueprint. Everything here is scoped to
+   :root[data-design='rfc'] so the classic design is unaffected.
+   ────────────────────────────────────────────────────────────────────────── */
+
+:root[data-design='rfc'],
+:root[data-design='rfc'][data-theme='light'] {
+  --bg: #f4f1e8;
+  --bg-soft: #ece8dc;
+  --surface: rgb(255 255 255 / 0.6);
+  --surface-hover: #ffffff;
+  --border: rgb(23 35 63 / 0.18);
+  --border-strong: #17233f;
+  --text: #17233f;
+  --text-soft: #3f4a68;
+  --muted: #747c94;
+  --accent: #2747d8;
+  --accent-2: #ff5a1f;
+  --accent-ink: #ffffff;
+  --glow: transparent;
+  --shadow: none;
+  --code-bg: #fbfaf5;
+  --grid: rgb(23 35 63 / 0.07);
+  --grid-major: rgb(23 35 63 / 0.11);
+  --radius-s: 2px;
+  --radius: 3px;
+  --radius-l: 4px;
+  --rule: 1.5px solid var(--border-strong);
+}
+
+:root[data-design='rfc'][data-theme='dark'] {
+  --bg: #0f2350;
+  --bg-soft: #132a5e;
+  --surface: rgb(255 255 255 / 0.04);
+  --surface-hover: rgb(255 255 255 / 0.09);
+  --border: rgb(220 230 255 / 0.22);
+  --border-strong: #dfe7ff;
+  --text: #eef2ff;
+  --text-soft: #c3cdee;
+  --muted: #8e9bc6;
+  --accent: #9cc0ff;
+  --accent-2: #ff7a45;
+  --accent-ink: #0f2350;
+  --code-bg: #0c1d44;
+  --grid: rgb(220 230 255 / 0.07);
+  --grid-major: rgb(220 230 255 / 0.12);
+}
+
+/* Paper / blueprint grid */
+:root[data-design='rfc'] body {
+  background:
+    linear-gradient(var(--grid-major) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 24px 24px,
+    var(--bg);
+}
+
+:root[data-design='rfc'] body::before {
+  display: none;
+}
+
+/* Type */
+:root[data-design='rfc'] .display em,
+:root[data-design='rfc'] .hl {
+  background: none;
+  color: var(--accent);
+  -webkit-text-fill-color: currentColor;
+}
+
+:root[data-design='rfc'] .eyebrow {
+  color: var(--accent-2);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+:root[data-design='rfc'] .page-hero .eyebrow::before {
+  content: '§ ';
+}
+
+:root[data-design='rfc'] .page-hero {
+  margin-bottom: 1rem;
+}
+
+:root[data-design='rfc'] .page-hero h1 {
+  font-size: clamp(2.75rem, 7vw, 5rem);
+}
+
+/* Buttons: squared, ink outlines, signal-orange primary */
+:root[data-design='rfc'] .btn {
+  border-radius: var(--radius-s);
+  border: var(--rule);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 500;
+  height: 2.5rem;
+}
+
+:root[data-design='rfc'] .btn:hover {
+  transform: none;
+  background: var(--text);
+  color: var(--bg);
+}
+
+:root[data-design='rfc'] .btn-primary {
+  background: var(--accent-2);
+  border-color: var(--accent-2);
+  color: #fff;
+}
+
+:root[data-design='rfc'] .btn-primary:hover {
+  filter: none;
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+
+/* Cards become boxed diagram cells */
+:root[data-design='rfc'] .card {
+  border: var(--rule);
+  box-shadow: none;
+  background: var(--surface);
+}
+
+:root[data-design='rfc'] .card[data-spotlight]::before {
+  display: none;
+}
+
+:root[data-design='rfc'] a.card:hover {
+  transform: none;
+  background: var(--text);
+  color: var(--bg);
+}
+
+:root[data-design='rfc'] a.card:hover * {
+  color: inherit;
+}
+
+:root[data-design='rfc'] .chip {
+  border-radius: var(--radius-s);
+  border-color: var(--border-strong);
+}
+
+:root[data-design='rfc'] kbd,
+:root[data-design='rfc'] .kbd {
+  border-radius: var(--radius-s);
+  border-color: var(--border-strong);
+  border-bottom-width: 1px;
+}
+
+/* Lists */
+:root[data-design='rfc'] .rows {
+  border-top: var(--rule);
+}
+
+:root[data-design='rfc'] .rows > li {
+  border-bottom: 1px dashed var(--border);
+}
+
+:root[data-design='rfc'] a.row:hover {
+  background: transparent;
+  padding-inline: 0.25rem;
+}
+
+:root[data-design='rfc'] a.row:hover .row-title {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+:root[data-design='rfc'] .row-date {
+  color: var(--accent-2);
+}
+
+/* Posts: numbered sections like a spec */
+:root[data-design='rfc'] .prose {
+  counter-reset: sec;
+}
+
+:root[data-design='rfc'] .prose h2 {
+  counter-increment: sec;
+  counter-reset: sub;
+}
+
+:root[data-design='rfc'] .prose h2::before {
+  content: counter(sec) '. ';
+  font-family: var(--font-mono);
+  font-size: 0.6em;
+  vertical-align: 0.35em;
+  color: var(--accent-2);
+}
+
+:root[data-design='rfc'] .prose h3,
+:root[data-design='rfc'] .prose h4 {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+:root[data-design='rfc'] .prose pre {
+  border: var(--rule);
+}
+
+:root[data-design='rfc'] .prose blockquote {
+  border-left: 3px solid var(--accent-2);
+}
+
+:root[data-design='rfc'] .prose img {
+  border: var(--rule);
+}
+
+:root[data-design='rfc'] .prose li::marker {
+  color: var(--accent-2);
+}
+
+:root[data-design='rfc'] .aged {
+  background: transparent;
+  border: 1.5px dashed var(--accent-2);
+}
+
+/* Command palette */
+:root[data-design='rfc'] .cmdk-box {
+  border: var(--rule);
+  box-shadow: 8px 8px 0 color-mix(in srgb, var(--text) 18%, transparent);
+}
+
+:root[data-design='rfc'] #cmdk-list [aria-selected='true'] {
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: none;
+}
+
+:root[data-design='rfc'] #cmdk-list [aria-selected='true'] .cmdk-hint,
+:root[data-design='rfc'] #cmdk-list [aria-selected='true'] kbd {
+  color: inherit;
+}
+
+:root[data-design='rfc'] #cmdk-list [role='option'] {
+  border-radius: var(--radius-s);
+}
+
+:root[data-design='rfc'] .cmdk-group {
+  color: var(--accent-2);
+}

@@ -11,6 +11,19 @@ npm run build      # static output in dist/
 npm run preview    # serve dist/ locally
 ```
 
+## Designs
+
+The site ships with two designs that share all content. Pick one in `src/site.config.ts`:
+
+```ts
+export const design: 'classic' | 'rfc' = 'classic';
+```
+
+- **`rfc`**: a "protocol specification" look. Engineering paper by day and blueprint by night, an RFC-style document header, and your accounts drawn as a packet-header diagram (§1). RFC-specific text (the RFC number, headline and photo caption) lives in the `rfc` block of the same file, and each link's `bits` sets its field width.
+- **`classic`**: a dark, card-based start page with the animated network background.
+
+Design-specific code lives in `src/designs/<name>/` (home page, header and footer). Shared pages (posts, Writing, Talks, Projects, 404) are restyled through `src/styles/rfc.css`.
+
 ## Where things live
 
 | What you want to change                          | File                                   |
@@ -22,7 +35,7 @@ npm run preview    # serve dist/ locally
 | Images for posts                                 | `public/blog/images/`                  |
 | Old slide decks (served as-is)                   | `public/presentations/`                |
 | Profile photo                                    | `public/images/norman.jpg`             |
-| Colours, fonts, spacing                          | `src/styles/global.css` (top of file)  |
+| Colours, fonts, spacing                          | `src/styles/global.css` (classic), `src/styles/rfc.css` (rfc) |
 
 ### Write a new post
 
