@@ -1,0 +1,110 @@
+---
+import Icon from '../../components/Icon.astro';
+import { links, rfc, site } from '../../site.config';
+
+const year = new Date().getFullYear();
+const surname = site.name.split(/\s+/).at(-1);
+const kind = rfc.category.split(',').at(-1)?.trim() ?? rfc.category;
+---
+
+<footer class="rfc-footer">
+  <div class="container">
+    <div class="running mono">
+      <span>{surname}</span>
+      <span>{kind}</span>
+      <span>[Page 1]</span>
+    </div>
+    <div class="inner">
+      <p class="small">
+        {`Copyright © 2013–${year} ${site.name}. All rights reserved.`} · <a href="/blog.atom">Atom feed</a> ·
+        Built with <a href="https://astro.build">Astro</a> · <a href={site.repo}>Source</a>
+      </p>
+      <ul class="socials" aria-label="Elsewhere">
+        {
+          links.map((l) => (
+            <li>
+              <a href={l.href} aria-label={l.label} title={l.label} rel="me noopener">
+                <Icon name={l.icon} size={16} />
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a href="/blog.atom" aria-label="Atom feed" title="Atom feed">
+            <Icon name="rss" size={14} />
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .rfc-footer {
+    margin-top: 5rem;
+    padding-bottom: 2.5rem;
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+  }
+
+  .running {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.9rem 0;
+    border-top: var(--rule);
+    border-bottom: 1px dashed var(--border);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.25rem;
+  }
+
+  .small {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .small a {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .small a:hover {
+    color: var(--accent-2);
+  }
+
+  .socials {
+    display: flex;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .socials a {
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    color: var(--text);
+    border: var(--rule);
+    border-radius: var(--radius-s);
+  }
+
+  .socials a:hover {
+    background: var(--text);
+    color: var(--bg);
+  }
+</style>
