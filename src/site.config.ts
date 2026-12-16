@@ -13,7 +13,7 @@ import type { IconName } from './components/Icon.astro';
  *                accounts drawn as a packet-header diagram (dark mode = blueprint)
  * Change it, run `npm run dev` / deploy, done. All content below is shared.
  */
-export const design: 'classic' | 'rfc' = 'rfc';
+export const design: 'classic' | 'rfc' = 'classic';
 
 export const site = {
   name: 'Norman Maurer',

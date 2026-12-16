@@ -16,7 +16,7 @@ npm run preview    # serve dist/ locally
 The site ships with two designs that share all content. Pick one in `src/site.config.ts`:
 
 ```ts
-export const design: 'classic' | 'rfc' = 'rfc';
+export const design: 'classic' | 'rfc' = 'classic';
 ```
 
 - **`rfc`**: a "protocol specification" look. Engineering paper by day and blueprint by night, an RFC-style document header, and your accounts drawn as a packet-header diagram (§1). RFC-specific text (the RFC number, headline and photo caption) lives in the `rfc` block of the same file, and each link's `bits` sets its field width.
